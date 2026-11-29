@@ -1,5 +1,4 @@
-
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   Typography,
   Card,
@@ -10,14 +9,55 @@ import {
 import { Link, useParams } from "react-router-dom";
 
 import "./styles.css";
-import models from "../../modelData/models";
+import fetchModel from "../../lib/fetchModelData";
 
 function UserPhotos() {
   const { userId } = useParams();
-  const photos = models.photoOfUserModel(userId);
 
-  if (!photos) {
-    return <Typography>Không tìm thấy ảnh của người dùng.</Typography>;
+  const [photos, setPhotos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    setLoading(true);
+    setPhotos([]);
+    setError(false);
+
+    fetchModel("/photosOfUser/" + userId)
+      .then((data) => {
+        if (!cancelled) {
+          setPhotos(data);
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching photos:", err);
+        if (!cancelled) {
+          setError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  if (loading) {
+    return <Typography>Loading photos...</Typography>;
+  }
+
+  if (error) {
+    return <Typography>Unable to load user photos.</Typography>;
+  }
+
+  if (photos.length === 0) {
+    return <Typography>No photos found for this user.</Typography>;
   }
 
   return (
@@ -58,9 +98,13 @@ function UserPhotos() {
                   </Typography>
 
                   <Typography>
-                    <Link to={"/users/" + comment.user._id}>
-                      {comment.user.first_name} {comment.user.last_name}
-                    </Link>
+                    {comment.user ? (
+                      <Link to={"/users/" + comment.user._id}>
+                        {comment.user.first_name} {comment.user.last_name}
+                      </Link>
+                    ) : (
+                      "Unknown user"
+                    )}
                     : {comment.comment}
                   </Typography>
 

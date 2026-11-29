@@ -1,11 +1,7 @@
+const API_BASE_URL = "https://photo-sharing-server-iq51.onrender.com";
 
-/**
- * Fetch a model from the web server.
- *
- * @param {string} url The URL to issue the GET request.
- */
 function fetchModel(url) {
-  return fetch(url)
+  return fetch(API_BASE_URL + url)
     .then((response) => {
       if (!response.ok) {
         throw new Error("HTTP error: " + response.status);
