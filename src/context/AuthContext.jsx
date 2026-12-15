@@ -67,35 +67,38 @@ export function AuthProvider({ children }) {
   }, []);
 
   // Login
-  async function login(loginName) {
-    const data = await fetchModel("/admin/login", {
-      method: "POST",
-      body: JSON.stringify({
-        login_name: loginName.trim(),
-      }),
-    });
 
-    if (!data.token) {
-      throw new Error("Login response does not contain a token");
-    }
+async function login(loginName, password) {
+  const data = await fetchModel("/admin/login", {
+    method: "POST",
+    body: JSON.stringify({
+      login_name: loginName.trim(),
+      password: password,
+    }),
+  });
 
-    const authenticatedUser = {
-      _id: data._id,
-      login_name: data.login_name,
-      first_name: data.first_name,
-      last_name: data.last_name,
-    };
-
-    sessionStorage.setItem("photoAppToken", data.token);
-    sessionStorage.setItem(
-      "photoAppUser",
-      JSON.stringify(authenticatedUser)
-    );
-
-    setUser(authenticatedUser);
-
-    return authenticatedUser;
+  if (!data.token) {
+    throw new Error("Login response does not contain a token");
   }
+
+  const authenticatedUser = {
+    _id: data._id,
+    login_name: data.login_name,
+    first_name: data.first_name,
+    last_name: data.last_name,
+  };
+
+  sessionStorage.setItem("photoAppToken", data.token);
+  sessionStorage.setItem(
+    "photoAppUser",
+    JSON.stringify(authenticatedUser)
+  );
+
+  setUser(authenticatedUser);
+
+  return authenticatedUser;
+}
+
 
   // Logout
   async function logout() {

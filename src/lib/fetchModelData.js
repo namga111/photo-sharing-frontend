@@ -1,4 +1,5 @@
-const API_BASE_URL = "https://photo-sharing-server-iq51.onrender.com";
+export const API_BASE_URL = "https://photo-sharing-server-iq51.onrender.com";
+
 function fetchModel(url, options = {}) {
   const token = sessionStorage.getItem("photoAppToken");
 
@@ -6,13 +7,19 @@ function fetchModel(url, options = {}) {
     ...(options.headers || {}),
   };
 
-  // Attach JWT to authenticated requests
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  // Set JSON content type when sending a body
-  if (options.body && !headers["Content-Type"]) {
+  const isFormData =
+    typeof FormData !== "undefined" &&
+    options.body instanceof FormData;
+
+  if (
+    options.body &&
+    !isFormData &&
+    !headers["Content-Type"]
+  ) {
     headers["Content-Type"] = "application/json";
   }
 
@@ -26,6 +33,7 @@ function fetchModel(url, options = {}) {
       const error = new Error(
         data?.error || "HTTP error: " + response.status
       );
+
       error.status = response.status;
       throw error;
     }

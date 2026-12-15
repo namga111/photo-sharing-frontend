@@ -9,10 +9,14 @@ import {
   Button,
   Alert,
 } from "@mui/material";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 
 import "./styles.css";
 import fetchModel from "../../lib/fetchModelData";
+
+import {
+  API_BASE_URL,
+} from "../../lib/fetchModelData";
 
 function UserPhotos() {
   const { userId } = useParams();
@@ -24,6 +28,7 @@ function UserPhotos() {
   const [commentInputs, setCommentInputs] = useState({});
   const [commentErrors, setCommentErrors] = useState({});
   const [submittingPhotoId, setSubmittingPhotoId] = useState(null);
+  const location = useLocation();
 
   useEffect(() => {
     let cancelled = false;
@@ -53,7 +58,7 @@ function UserPhotos() {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, location.search]);
 
   // Submit a new comment
   async function handleCommentSubmit(photoId, event) {
@@ -141,10 +146,10 @@ function UserPhotos() {
       {photos.map((photo) => (
         <Card key={photo._id} sx={{ mb: 3 }}>
           <CardMedia
-            component="img"
-            image={"/images/" + photo.file_name}
-            alt="User photo"
-            sx={{
+             component="img"
+  	     image={`${API_BASE_URL}/images/${photo.file_name}`}
+             alt="User photo"
+             sx={{
               maxHeight: 500,
               objectFit: "contain",
               backgroundColor: "#eee",
